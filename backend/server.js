@@ -1,37 +1,40 @@
-import express from "express";
-import cors from "cors";
-import dotenv from "dotenv";
-import documentRoutes from "./routes/documentRoutes.js";
+import "dotenv/config";
+import { createServer } from "node:http";
+import { Server } from "socket.io";
+import app from "./app.js";
+import connectDB from "./config/db.js";
+import socketAuth from "./middleware/socketAuth.js";
 
-dotenv.config();
+// Create HTTP server
+const server = createServer(app);
 
-const app = express();
+// Attach Socket.IO to HTTP server
+const io = new Server(server, {
+  cors: {
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    credentials: true,
+  },
+});
+
+// Verify JWT before allowing socket connection
+io.use(socketAuth);
+
+// Handle socket connections
+io.on("connection", (socket) => {
+  console.log("User connected:", socket.id);
+
+  socket.on("disconnect", () => {
+    console.log("User disconnected:", socket.id);
+  });
+});
 
 const PORT = process.env.PORT || 5000;
 
-// Middleware
-app.use(cors());
-app.use(express.json());
-
-// Routes
-app.use("/api/documents", documentRoutes);
-
-// Test API
-app.get("/", (req, res) => {
-  res.json({
-    message: "Smart Document Analyzer Backend is running",
+const startServer = async () => {
+  await connectDB();
+  server.listen(PORT, "0.0.0.0", () => {
+    console.log(`Server running on Port ${PORT}`);
   });
-});
+};
 
-// Error handling
-app.use((error, req, res, next) => {
-  res.status(400).json({
-    success: false,
-    message: error.message || "Something went wrong.",
-  });
-});
-
-// Start server
-app.listen(PORT, () => {
-  console.log(`Server running at http://localhost:${PORT}`);
-});
+startServer();

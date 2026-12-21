@@ -1,29 +1,26 @@
-import multer from "multer";
 import path from "path";
+import multer from "multer";
 
-// Configure where uploaded files are stored
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    cb(null, "uploads/");
-  },
+// Store files in memory so they can be streamed to Cloudinary
+const storage = multer.memoryStorage();
 
-  filename: (req, file, cb) => {
-    const uniqueName = `${Date.now()}-${file.originalname}`;
-
-    cb(null, uniqueName);
-  },
-});
-
-// Validate uploaded file
 const fileFilter = (req, file, cb) => {
-  if (file.mimetype === "application/pdf") {
+  const allowedFileTypes = [".pdf"];
+  const allowedMimeTypes = ["application/pdf"];
+  const ext = path.extname(file.originalname).toLowerCase();
+
+  if (
+    allowedFileTypes.includes(ext) &&
+    allowedMimeTypes.includes(file.mimetype)
+  ) {
     cb(null, true);
   } else {
-    cb(new Error("Only PDF files are allowed!"), false);
+    const error = new Error("Only PDF files are allowed!");
+    error.statusCode = 400;
+    cb(error, false);
   }
 };
 
-// Configure Multer
 const upload = multer({
   storage,
   fileFilter,

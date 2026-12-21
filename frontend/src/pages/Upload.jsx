@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { UploadCloud, FileText, X, CheckCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { uploadDocument } from "../services/documentApi";
 
 const Upload = () => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [isUploading, setIsUploading] = useState(false);
 
-  // Handle file selection
   const handleFileChange = (event) => {
     const file = event.target.files[0];
 
@@ -15,20 +17,21 @@ const Upload = () => {
     if (file.type !== "application/pdf") {
       setError("Please select a PDF file.");
       setSelectedFile(null);
+      setSuccess("");
       return;
     }
 
     setError("");
+    setSuccess("");
     setSelectedFile(file);
   };
 
-  // Remove selected file
   const handleRemoveFile = () => {
     setSelectedFile(null);
     setError("");
+    setSuccess("");
   };
 
-  // Format file size
   const formatFileSize = (size) => {
     if (size < 1024) {
       return `${size} Bytes`;
@@ -41,30 +44,41 @@ const Upload = () => {
     return `${(size / (1024 * 1024)).toFixed(2)} MB`;
   };
 
-  // Upload button handler
-  const handleUpload = () => {
+  const handleUpload = async () => {
     if (!selectedFile) {
       setError("Please select a PDF file first.");
       return;
     }
 
-    alert("PDF selected successfully! Backend upload will be added later.");
+    setIsUploading(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const response = await uploadDocument({
+        file: selectedFile,
+        title: selectedFile.name,
+      });
+      setSuccess(response.message || "PDF uploaded successfully!");
+      setSelectedFile(null);
+    } catch (err) {
+      setError(
+        err.response?.data?.message || "Upload failed. Please try again."
+      );
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   return (
     <div className="space-y-6">
-      {/* Page Heading */}
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">
-          Upload Document
-        </h1>
-
+        <h1 className="text-3xl font-bold text-gray-900">Upload Document</h1>
         <p className="mt-2 text-gray-500">
           Upload a PDF document to analyze and extract useful information.
         </p>
       </div>
 
-      {/* Upload Area */}
       <div className="rounded-xl border-2 border-dashed border-gray-300 bg-white p-10 text-center transition hover:border-blue-500">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-blue-100">
           <UploadCloud className="h-8 w-8 text-blue-600" />
@@ -92,18 +106,23 @@ const Upload = () => {
         </label>
 
         <p className="mt-4 text-xs text-gray-400">
-          Supported format: PDF
+          Supported format: PDF (max 10 MB)
         </p>
       </div>
 
-      {/* Error Message */}
       {error && (
         <div className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-600">
           {error}
         </div>
       )}
 
-      {/* Selected File */}
+      {success && (
+        <div className="flex items-center gap-2 rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-700">
+          <CheckCircle className="h-4 w-4" />
+          {success}
+        </div>
+      )}
+
       {selectedFile && (
         <div className="rounded-xl border border-gray-200 bg-white p-5">
           <div className="flex items-center justify-between gap-4">
@@ -140,15 +159,14 @@ const Upload = () => {
         </div>
       )}
 
-      {/* Upload Button */}
       <div className="flex justify-end">
         <Button
           onClick={handleUpload}
-          disabled={!selectedFile}
+          disabled={!selectedFile || isUploading}
           className="bg-blue-600 px-6 hover:bg-blue-700"
         >
           <UploadCloud className="mr-2 h-4 w-4" />
-          Upload Document
+          {isUploading ? "Uploading..." : "Upload Document"}
         </Button>
       </div>
     </div>
