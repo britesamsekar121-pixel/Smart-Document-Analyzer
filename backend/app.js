@@ -17,10 +17,28 @@ const allowedOrigins = [
   "http://localhost:5174",
 ].filter(Boolean);
 
+const isAllowedOrigin = (origin) => {
+  if (!origin) return true;
+  if (allowedOrigins.includes(origin)) return true;
+  // Allow Vercel deployment URLs for this project
+  if (
+    origin.startsWith("https://smart-document-analyzer") &&
+    origin.endsWith(".vercel.app")
+  ) {
+    return true;
+  }
+  return false;
+};
+
 // Security & parsing middleware
 app.use(
   cors({
-    origin: allowedOrigins,
+    origin: (origin, callback) => {
+      if (isAllowedOrigin(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true,
   })
 );
