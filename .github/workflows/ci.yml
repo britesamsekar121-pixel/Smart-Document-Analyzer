@@ -32,5 +32,5 @@ jobs:
       - name: Build frontend
         run: npm run build
         env:
-          VITE_API_BASE_URL: https://your-backend-url.onrender.com/api
-          VITE_SOCKET_URL: https://your-backend-url.onrender.com
+          VITE_API_BASE_URL: https://smart-document-analyzer-uxst.onrender.com/api
+          VITE_SOCKET_URL: https://smart-document-analyzer-uxst.onrender.com
