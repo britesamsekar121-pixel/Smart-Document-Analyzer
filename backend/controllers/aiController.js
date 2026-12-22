@@ -3,9 +3,11 @@ import Document from "../models/Document.js";
 import sanitizeOutput from "../utils/sanitizeOutput.js";
 import logger from "../utils/logger.js";
 
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+
 const runGeminiPrompt = async (prompt) => {
   const response = await ai.models.generateContent({
-    model: "gemini-2.0-flash",
+    model: GEMINI_MODEL,
     contents: prompt,
   });
 
