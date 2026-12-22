@@ -11,4 +11,13 @@ const API = axios.create({
   withCredentials: true,
 });
 
+// Attach JWT Bearer token when present (needed for cross-site Vercel <-> Render requests)
+API.interceptors.request.use((config) => {
+  const token = localStorage.getItem("token");
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 export default API;

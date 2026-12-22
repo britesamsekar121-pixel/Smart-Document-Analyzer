@@ -19,6 +19,8 @@ import CompareDocuments from "./pages/CompareDocuments";
 import History from "./pages/History";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 import { getProfile, logoutUser } from "./services/authApi";
 
 const ProtectedRoutes = ({ user, isLoading }) => {
@@ -95,6 +97,8 @@ const App = () => {
         path="/register"
         element={user ? <Navigate to="/" replace /> : <Register />}
       />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password/:token" element={<ResetPassword />} />
 
       <Route element={<ProtectedRoutes user={user} isLoading={isLoading} />}>
         <Route
